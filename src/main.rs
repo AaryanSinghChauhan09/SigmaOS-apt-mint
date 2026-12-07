@@ -1,164 +1,150 @@
-//! SigmaOS-apt-mint — CLI over the persistent apt-mint store.
+//! SigmaOS-apt-mint — mintUpdate-style apt maintenance CLI.
 //!
 //! Commands:
-//!   mint add <id> <name> [kind] [detail]
-//!   mint list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
-//!
-//! Store location: `--store PATH`, `$SIGMAOS_APT_MINT_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/apt-mint.db` (default `~/.local/state/...`).
+//!   updates [--security]        pending upgrades (mintUpdate core)
+//!   security                    security-pocket updates only
+//!   sources                     list configured apt sources
+//!   policy <pkg>                apt-cache policy for a package
+//!   hold <pkg> / unhold <pkg>   apt-mark hold management
+//!   holds                       list held packages
+//!   refresh-check               sources sanity (files parse, no net)
 
-use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use apt_mint::{AptMint, Event, Mint};
+use apt_mint::{held, hold, list_sources, policy, security_updates, unhold, upgradable};
 
 fn fail(msg: impl std::fmt::Display) -> ExitCode {
     eprintln!("apt-mint: {msg}");
-    ExitCode::FAILURE
+    ExitCode::from(1)
 }
 
-fn usage() -> ! {
+fn usage() -> ExitCode {
     eprintln!(
-        "usage: apt-mint [--store PATH] <command>\n\
-         \n\
-         commands:\n\
-         \x20 mint add <id> <name> [kind] [detail]\n\
-         \x20 mint list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
+        "usage: apt-mint <updates|security|sources|policy|hold|unhold|holds|refresh-check> ..."
     );
-    std::process::exit(2);
+    ExitCode::from(2)
 }
 
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_APT_MINT_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/apt-mint.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME")
-                .ok()
-                .map(|h| PathBuf::from(h).join(".local/state/sigmaos/apt-mint.db"))
-        })
-        .unwrap_or_else(|| PathBuf::from("apt-mint.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
+fn print_upgrades(ups: &[apt_mint::Upgrade]) {
+    for u in ups {
+        let sec = if u.is_security() { " [security]" } else { "" };
+        println!(
+            "{}\t{} -> {}\t{}{}",
+            u.name, u.installed, u.candidate, u.pocket, sec
+        );
     }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
-    }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
+    let Some(cmd) = args.first() else {
+        return usage();
     };
-    let mut store = match AptMint::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
-
-    let mut dirty = false;
-    match cmd {
-        "mint" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_mint(Mint {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
+    match cmd.as_str() {
+        "updates" => {
+            let security_only = args.iter().any(|a| a == "--security");
+            match if security_only {
+                security_updates()
+            } else {
+                upgradable()
+            } {
+                Ok(ups) => {
+                    print_upgrades(&ups);
+                    println!("{} upgradable", ups.len());
+                    ExitCode::SUCCESS
                 }
+                Err(e) => fail(format!("apt list failed: {e}")),
             }
-            Some("list") => {
-                for m in store.mints() {
-                    println!("{}\t{}\t{}\t{}", m.id, m.name, m.kind, m.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
-            }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "stats" => {
-            println!("mints: {}", store.mint_count());
-            println!("events: {}", store.event_count());
         }
+        "security" => match security_updates() {
+            Ok(ups) => {
+                print_upgrades(&ups);
+                println!("{} security updates", ups.len());
+                ExitCode::SUCCESS
+            }
+            Err(e) => fail(format!("apt list failed: {e}")),
+        },
+        "sources" => match list_sources() {
+            Ok(srcs) => {
+                for s in &srcs {
+                    let comps = s.components.join(" ");
+                    let opts = if s.options.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" [{}]", s.options)
+                    };
+                    println!(
+                        "{} {} {} {}{}\t({})",
+                        s.kind, s.uri, s.suite, comps, opts, s.file
+                    );
+                }
+                println!("{} sources", srcs.len());
+                ExitCode::SUCCESS
+            }
+            Err(e) => fail(format!("sources failed: {e}")),
+        },
+        "policy" => {
+            let Some(pkg) = args.get(1) else {
+                return usage();
+            };
+            match policy(pkg) {
+                Ok(p) => {
+                    println!("{}:", p.name);
+                    println!("  Installed: {}", p.installed);
+                    println!("  Candidate: {}", p.candidate);
+                    for (ver, pri) in &p.table {
+                        println!("    {ver} {pri}");
+                    }
+                    ExitCode::SUCCESS
+                }
+                Err(e) => fail(format!("policy failed: {e}")),
+            }
+        }
+        "hold" => {
+            let Some(pkg) = args.get(1) else {
+                return usage();
+            };
+            match hold(pkg) {
+                Ok(()) => {
+                    println!("{pkg} held");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => fail(format!("hold failed: {e}")),
+            }
+        }
+        "unhold" => {
+            let Some(pkg) = args.get(1) else {
+                return usage();
+            };
+            match unhold(pkg) {
+                Ok(()) => {
+                    println!("{pkg} unheld");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => fail(format!("unhold failed: {e}")),
+            }
+        }
+        "holds" => match held() {
+            Ok(pkgs) => {
+                for p in &pkgs {
+                    println!("{p}");
+                }
+                println!("{} held", pkgs.len());
+                ExitCode::SUCCESS
+            }
+            Err(e) => fail(format!("holds failed: {e}")),
+        },
+        "refresh-check" => match list_sources() {
+            Ok(srcs) => {
+                if srcs.is_empty() {
+                    println!("no apt sources configured");
+                    return ExitCode::from(1);
+                }
+                println!("{} sources parse OK", srcs.len());
+                ExitCode::SUCCESS
+            }
+            Err(e) => fail(format!("sources failed: {e}")),
+        },
         _ => usage(),
     }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
-        }
-    }
-    ExitCode::SUCCESS
 }
