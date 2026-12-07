@@ -350,7 +350,7 @@ pub struct Policy {
 }
 
 /// Parse `apt-cache policy <pkg>` output:
-/// ```
+/// ```text
 /// pkg:
 ///   Installed: 1.0
 ///   Candidate: 1.1
