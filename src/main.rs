@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-apt-mint — mintUpdate-style apt maintenance CLI.
 //!
 //! Commands:
