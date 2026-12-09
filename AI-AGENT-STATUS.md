@@ -29,6 +29,14 @@ Inspired by: Linux Mint apt
 - Study the named open-source counterpart(s) for interface,
   edge-case, and packaging conventions; adopt what fits SigmaOS
   identity and record deliberate divergences in the wiki.
+- Debian counterpart: follow Debian packaging and policy
+  conventions where applicable — maintainer-script ordering
+  (preinst/postinst/prerm/postrm), conffile handling,
+  menu/doc registration, and clean upgrade/downgrade paths.
+- apt family: honor `deb`/`deb-src` sources.list syntax
+  (incl. `[options]` and deb822 `.sources`), the
+  `/var/lib/apt/lists` index layout, `Acquire::<method>::*`
+  config keys, and InRelease/By-Hash verification semantics.
 Fleet-wide rules (apply to every change in this repo):
 
 - SigmaOS-native code and docs only — no upstream project references;
