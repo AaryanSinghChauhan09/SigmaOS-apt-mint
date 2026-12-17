@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![deny(clippy::all)]
 //! SigmaOS-apt-mint — mintUpdate-style apt maintenance CLI.
 //!
 //! Commands:
@@ -41,6 +42,12 @@ fn main() -> ExitCode {
     let Some(cmd) = args.first() else {
         return usage();
     };
+    if matches!(cmd.as_str(), "-h" | "--help") {
+        println!(
+            "usage: apt-mint <updates|security|sources|policy|hold|unhold|holds|refresh-check> ..."
+        );
+        return ExitCode::SUCCESS;
+    }
     match cmd.as_str() {
         "updates" => {
             let security_only = args.iter().any(|a| a == "--security");
