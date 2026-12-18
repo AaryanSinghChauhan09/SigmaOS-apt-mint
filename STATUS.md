@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** APT integration for Linux Mint repos in SigmaOS
+- **Description:** APT security-pocket and policy integration for SigmaOS
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-apt-mint` · Version `0.1.0` · Kind `package_manager` · Category `Package Management`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

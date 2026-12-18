@@ -1,7 +1,6 @@
 #![forbid(unsafe_code)]
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS-apt-mint: mintUpdate-inspired apt backend for Debian/
-//! Ubuntu/Mint-family systems.
+//! SigmaOS-apt-mint: security-pocket-aware APT backend for SigmaOS.
 //!
 //! Wraps `apt(8)`/`apt-cache(8)`/`apt-mark(8)` (env-overridable
 //! `SIGMAOS_APT`, `SIGMAOS_APT_CACHE`, `SIGMAOS_APT_MARK`) to provide:

@@ -3,7 +3,7 @@ name = "SigmaOS-apt-mint"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "APT integration for Linux Mint repos in SigmaOS"
+description = "APT security-pocket and policy integration for SigmaOS"
 upstream = []
 
 [contract]

@@ -1,6 +1,6 @@
 # SigmaOS-apt-mint
 
-APT integration for Linux Mint repos in SigmaOS
+APT security-pocket and policy integration for SigmaOS.
 
 - **Category:** Package Management
 - **Engine:** package_manager
