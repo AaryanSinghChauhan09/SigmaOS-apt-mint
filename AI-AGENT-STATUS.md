@@ -7,7 +7,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-apt-mint
-- **Description:** APT integration for Linux Mint repos in SigmaOS
+- **Description:** APT security-pocket and policy integration for SigmaOS
 - **Implementation:** Rust crate — 2 source file(s), ~670 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
