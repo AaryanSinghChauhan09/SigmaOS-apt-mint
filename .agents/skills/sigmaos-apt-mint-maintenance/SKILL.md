@@ -1,6 +1,6 @@
 ---
 name: sigmaos-apt-mint-maintenance
-description: Maintain SigmaOS-apt-mint (system): APT integration for Linux Mint repos in SigmaOS
+description: "Maintain SigmaOS-apt-mint (system): APT integration for Linux Mint repos in SigmaOS"
 ---
 
 # SigmaOS-apt-mint Maintenance & Parity Skill
