@@ -1,50 +1,33 @@
-# SigmaOS-SigmaOS-apt-mint Component Wiki
+# SigmaOS-apt-mint Component Wiki
 
-## Overview
-SigmaOS-SigmaOS-apt-mint provides APT integration for Linux Mint repos in SigmaOS for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+APT security-pocket and policy integration for SigmaOS
 
-## Principles
-- Single Responsibility
-- SigmaOS-apt-mint Abstraction
-- Fail-Fast on SigmaOS-apt-mint Initialization Errors
-- Deterministic SigmaOS-apt-mint Setup
-- Clear Abstraction Over SigmaOS-apt-mint APIs
-- Composition over Inheritance for SigmaOS-apt-mint extensions
+## Component contract
 
-## Architecture
-SigmaOS-SigmaOS-apt-mint follows a SigmaOS-apt-mint pattern:
-- **SigmaOS-apt-mint Core**: Provides SigmaOS-apt-mint support, SigmaOS-apt-mint management, and SigmaOS-apt-mint tracking
-- **Management**: Supports SigmaOS-apt-mint management, SigmaOS-apt-mint configuration, and SigmaOS-apt-mint lifecycle
-- **Tracking**: Supports SigmaOS-apt-mint status, SigmaOS-apt-mint tracking, and SigmaOS-apt-mint lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-apt-mint configurations or unsupported SigmaOS-apt-mint types
+- **Provides:** component
+- **Depends on:** SigmaOS-system
+- **Maturity:** Implemented
+- **Language:** rust
 
-## API
-The component provides the following public APIs:
--  - Manage a SigmaOS-apt-mint by given configuration
--  - Register a SigmaOS-apt-mint by given name
--  - Get SigmaOS-apt-mint status and SigmaOS-apt-mint availability
--  - Track SigmaOS-apt-mint management and SigmaOS-apt-mint tracking
-- Error types for SigmaOS-apt-mint failure scenarios or unsupported SigmaOS-apt-mint types
+## Engineering principles
 
-## Test Structure (Arrange-Act-ASSERT)
-All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-apt-mint configuration
-2. **Act**: Execute the code under test (SigmaOS-apt-mint init, SigmaOS-apt-mint management)
-3. **Assert**: Verify the expected SigmaOS-apt-mint results
+SigmaOS components follow fleet-wide rules: single responsibility,
+fail-fast errors, secure defaults, SOLID/GRASP, DRY/KISS/YAGNI,
+AAA + FIRST testing, SigmaOS identity only, GPL-3.0-or-later, and
+`#![forbid(unsafe_code)]` outside kernel/driver modules.
 
-Example:
+## Development & verification
 
+- Run the build/test/lint gates documented in `AGENTS.md` and `README.md`
+  before committing (e.g. `cargo build`, `cargo test`,
+  `cargo clippy -- -D warnings`, `cargo fmt --check` for Rust crates).
+- Agents must read `.agents/skills/sigmaos-apt-mint-maintenance/SKILL.md` before changing code, tests, manifests, or docs.
 
-## Development
-- Follows Rust best practices with 
-- SigmaOS-apt-mint initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-apt-mint failure scenarios
-- Unit tests provided for SigmaOS-apt-mint management and configuration
-- Integration tests for full SigmaOS-apt-mint system with actual SigmaOS-apt-mint integration
+## See Also
 
-## TODO
-- Add support for additional SigmaOS-apt-mint types
-- Expand SigmaOS-apt-mint capabilities (SigmaOS-apt-mint features, SigmaOS-apt-mint configurations, SigmaOS-apt-mint tracking)
-- Add lifecycle features (SigmaOS-apt-mint tracking, SigmaOS-apt-mint lifecycle, SigmaOS-apt-mint propagation)
-- Create integration tests with actual SigmaOS-apt-mint systems and SigmaOS-apt-mint integration
-- Implement SigmaOS-apt-mint persistence and SigmaOS-apt-mint state management
+- [Home](Home.md)
+- [SigmaOS connector](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet registry and hub
+
+---
+
+*This page summarizes registry metadata; implementation status is established from the component repository's source, CI, and release evidence.*
