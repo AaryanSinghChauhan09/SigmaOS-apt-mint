@@ -61,3 +61,11 @@ Architectural and reliability patterns inspired by mature open-source components
 1. Implement atomic, lockfile-guarded transactions with pre/post-transaction hooks and rollback snapshots (pacman/Nix pattern).
 2. Enforce cryptographic signature + SHA-256/BLAKE3 manifest verification across all build and install pipelines.
 3. Wire reproducible chroot/container builds and QEMU boot/install smoke tests into CI.
+
+## Debian-Edition Readiness
+
+- [ ] Model security-pocket handling on real Debian structure:
+      `trixie-security` snapshot pinning (see `iso/debian-live/auto/snapshot.env`)
+      and `unattended-upgrades` allowed-origins, not invented pocket names.
+- [ ] Phased updates and `apt-listchanges`/`needrestart` hooks must match
+      Debian/Mint Update Manager expectations shipped in the image.
