@@ -7,7 +7,7 @@ description = "APT security-pocket and policy integration for SigmaOS"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-apt-mint"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
