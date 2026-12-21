@@ -4,7 +4,7 @@ APT security-pocket and policy integration for SigmaOS
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-apt-mint`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
