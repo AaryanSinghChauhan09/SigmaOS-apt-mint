@@ -65,7 +65,7 @@ Architectural and reliability patterns inspired by mature open-source components
 ## Debian-Edition Readiness
 
 - [ ] Model security-pocket handling on real Debian structure:
-      `trixie-security` snapshot pinning (see `iso/debian-live/auto/snapshot.env`)
+      `trixie-security` snapshot pinning (see `SigmaOS-ISO/iso/debian-live/auto/snapshot.env`)
       and `unattended-upgrades` allowed-origins, not invented pocket names.
 - [ ] Phased updates and `apt-listchanges`/`needrestart` hooks must match
       Debian/Mint Update Manager expectations shipped in the image.
