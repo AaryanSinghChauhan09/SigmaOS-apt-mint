@@ -8,16 +8,16 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-apt-mint
 - **Description:** APT security-pocket and policy integration for SigmaOS
-- **Implementation:** Rust crate — 2 source file(s), ~676 LOC
+- **Implementation:** Rust — 3 source file(s), ~695 LOC + 3 shell script(s), ~208 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
-- **Last commit:** docs(wiki): Debian-track readiness pointer for agents (2026-12-20)
+- **Last commit:** docs(skill): fill maintenance status fields (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mint.git
-- **Unpushed commits:** 3
+- **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** component
