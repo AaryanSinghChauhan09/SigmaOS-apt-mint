@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: APT security-pocket and policy integration for SigmaOS
- APT security-pocket and policy integration for SigmaOS
+ SigmaOS component: APT security-pocket and policy integration for SigmaOS
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
