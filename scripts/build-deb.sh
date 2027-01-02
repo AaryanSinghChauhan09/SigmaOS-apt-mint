@@ -61,7 +61,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "${STAGE}/DEBIAN" \
          "${STAGE}/usr/bin" \
          "${STAGE}/usr/share/doc/sigmaos-apt-mint"
-install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/SigmaOS_apt_mint" \
+install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/SigmaOS-apt-mint" \
         "${STAGE}/usr/bin/sigmaos-apt-mint"
 install -m 644 debian/copyright \
         "${STAGE}/usr/share/doc/sigmaos-apt-mint/copyright"
