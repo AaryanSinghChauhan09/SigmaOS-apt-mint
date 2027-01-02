@@ -1,0 +1,1 @@
+**SigmaOS-apt-mint** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mint) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mint/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
